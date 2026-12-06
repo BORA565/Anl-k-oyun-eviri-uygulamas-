@@ -10,6 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Zip'i ac
+        run: |
+          mkdir proje
+          unzip -o OyunCeviri-github.zip -d proje
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,9 +27,10 @@ jobs:
           gradle-version: 8.7
 
       - name: APK derle
+        working-directory: proje
         run: gradle assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: OyunCeviri-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: proje/app/build/outputs/apk/debug/app-debug.apk
