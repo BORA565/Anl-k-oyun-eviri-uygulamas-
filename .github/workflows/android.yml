@@ -26,7 +26,18 @@ jobs:
 
       - name: APK derle
         working-directory: proje
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            if gradle assembleDebug --console=plain 2>&1 | tee ../build.log; then
+              exit 0
+            fi
+            echo "Deneme $i basarisiz, tekrar deneniyor..."
+            sleep 15
+          done
+          msg=$(grep -A12 "What went wrong" ../build.log | head -20 | tr '\n' ' ')
+          echo "::error::$msg"
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
